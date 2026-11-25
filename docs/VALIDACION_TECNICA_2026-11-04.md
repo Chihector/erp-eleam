@@ -34,6 +34,29 @@ siempre que se complete la prueba en un equipo limpio y la revisión
 legal/contable. No debe presentarse como sistema certificado ni usarse para
 pagos reales sin esas aprobaciones.
 
+## Revalidación local — 2026-11-25
+
+Se volvió a validar el árbol de trabajo posterior a `41b1fef` en Windows con
+PHP 8.2.12, Laravel 12.74.0, Filament 5.12.0, Node.js 24.22.1 y npm 11.19.1.
+Antes de las pruebas se actualizaron dependencias PHP dentro de las versiones
+permitidas por `composer.json`, incluyendo Laravel, Filament, Livewire, League
+CSV y componentes Symfony que tenían avisos publicados.
+
+| Comprobación | Resultado |
+| --- | --- |
+| Suite SQLite (`php artisan test`) | 128 aprobadas, 1 omitida, 487 aserciones |
+| Compilación frontend (`npm run build`) | Correcta |
+| Estilo PHP (`vendor/bin/pint --test`) | Reporta diferencias de formato preexistentes en 40 archivos; no se modificó código PHP |
+| Metadatos (`composer validate --no-check-publish`) | Válidos |
+| Auditoría de dependencias (`composer audit`; `npm audit`) | 0 avisos |
+| Registro de rutas (`php artisan route:list --path=admin --except-vendor`) | 40 rutas registradas |
+| Suite PostgreSQL | No ejecutada en esta sesión: no hay servidor ni cliente PostgreSQL disponible |
+
+La prueba omitida de SQLite es la prueba específica de `pg_dump`; no representa
+un fallo de la suite. La última evidencia PostgreSQL continúa siendo la
+registrada en este informe y en [las notas v0.2.0](RELEASE_NOTES_0.2.0.md);
+esta revalidación local no confirma cambios en esa base de datos.
+
 ## 3. Entorno de validación
 
 - Windows 10/11 x64, PHP 8.2.12.

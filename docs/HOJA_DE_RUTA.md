@@ -87,9 +87,13 @@ no un requisito para terminar la instalación inicial en el PC.
 
 - [x] Ejecutar la suite completa en SQLite en memoria y registrar el resultado:
   **128 pruebas aprobadas, 1 omitida y 487 aserciones** (verificación
-  2026-11-04). La omitida es el ensayo de `pg_dump`, exclusivo de PostgreSQL.
+  2026-11-25, después de actualizar dependencias). La omitida es el ensayo de
+  `pg_dump`, exclusivo de PostgreSQL.
   Incluye previsión por trabajador, SIS, IUSC, cierre/reapertura, permisos,
   dashboard, notificaciones, reportes, respaldo simulado y CSV.
+- [x] Actualizar dependencias PHP vulnerables dentro de las versiones
+  compatibles y ejecutar auditorías de Composer y npm: **0 avisos pendientes**
+  al 2026-11-25.
 - [x] Validar la suite contra **PostgreSQL 17**: 122 pruebas y 441 aserciones,
   sin omisiones. **Reverificado el 2026-11-04 contra PostgreSQL 18.3 nativo en
   Windows: 129 pruebas y 493 aserciones**; el ensayo real de `pg_dump` y
