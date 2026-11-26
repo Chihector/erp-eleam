@@ -50,11 +50,11 @@ CSV y componentes Symfony que tenían avisos publicados.
 | Metadatos (`composer validate --no-check-publish`) | Válidos |
 | Auditoría de dependencias (`composer audit`; `npm audit`) | 0 avisos |
 | Registro de rutas (`php artisan route:list --path=admin --except-vendor`) | 40 rutas registradas |
-| Suite PostgreSQL 17 | CI verde en GitHub Actions el 2026-11-25: 129 pruebas, 493 aserciones |
+| Suite PostgreSQL 17 | CI verde en GitHub Actions el 2026-11-25: 130 pruebas, 496 aserciones |
 
 La prueba omitida de SQLite es la prueba específica de `pg_dump`; no representa
 un fallo de la suite. PostgreSQL no estaba disponible para una ejecución local;
-la suite en PostgreSQL 17 sí se ejecutó en CI para el commit `9c02bef`. La
+la suite en PostgreSQL 17 sí se ejecutó en CI para el commit `d1e769f`. La
 validación anterior en PostgreSQL 18.3 permanece documentada en este informe y
 en [las notas v0.2.0](RELEASE_NOTES_0.2.0.md).
 

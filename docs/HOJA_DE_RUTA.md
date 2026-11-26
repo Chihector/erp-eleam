@@ -98,7 +98,8 @@ no un requisito para terminar la instalación inicial en el PC.
   sin omisiones. **Reverificado el 2026-11-04 contra PostgreSQL 18.3 nativo en
   Windows: 129 pruebas y 493 aserciones**; el ensayo real de `pg_dump` y
   restauración en una base temporal también pasa. La validación destapó y
-  corrigió el tipo JSON de `notifications.data`.
+  corrigió el tipo JSON de `notifications.data`. CI volvió a pasar en
+  PostgreSQL 17 el 2026-11-25: **130 pruebas y 496 aserciones**.
 - [ ] Confirmar con el usuario del negocio el alcance exacto de la entrega:
   demo, piloto interno o producción; qué módulos se usarán y quién los aprobará.
 - [ ] Obtener revisión laboral/contable de remuneraciones, licencias, vacaciones,

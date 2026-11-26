@@ -8,7 +8,7 @@ Sistema de gestión de personal, planificación de turnos, control de asistencia
 | --- | --- |
 | Versión publicada | **v0.2.0** (2026-11-17) |
 | Estado | Piloto técnico / demostración — no aprobado para producción ni pagos reales |
-| Pruebas | SQLite: 129 aprobadas, 1 omitida (490 aserciones) · PostgreSQL 17: suite verificada en CI |
+| Pruebas | SQLite: 129 aprobadas, 1 omitida (490 aserciones) · PostgreSQL 17: 130 aprobadas (496 aserciones); CI verde el 2026-11-25 |
 | Dependencias | 0 avisos en auditorías Composer y npm (2026-11-25) |
 | Instalador | `ERP-ELEAM-Setup-0.2.0.exe` (pendiente: PC limpio y firma) |
 | Detalle | [Notas de lanzamiento v0.2.0](docs/RELEASE_NOTES_0.2.0.md) |
