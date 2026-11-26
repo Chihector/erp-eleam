@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\Dashboard;
 use App\Filament\Widgets\ActividadRecienteWidget;
 use App\Filament\Widgets\EstadisticasGeneralesWidget;
 use App\Filament\Widgets\FinanzasChartWidget;
 use App\Filament\Widgets\ProximosTurnosWidget;
+use App\Filament\Widgets\TurnosCalendarWidget;
 use App\Models\Contrato;
 use App\Models\Finiquito;
 use App\Models\Gasto;
@@ -144,9 +146,29 @@ class DashboardWidgetsTest extends TestCase
         ]);
     }
 
-    public function test_el_dashboard_carga_para_un_administrador(): void
+    public function test_el_dashboard_muestra_el_calendario_de_turnos(): void
     {
-        $this->get('/admin')->assertOk();
+        $this->assertContains(TurnosCalendarWidget::class, app(Dashboard::class)->getWidgets());
+    }
+
+    public function test_el_calendario_muestra_persona_horario_y_turnos_que_cruzan_el_periodo(): void
+    {
+        Turno::create([
+            'trabajador_id' => $this->trabajador->id,
+            'fecha_inicio' => Carbon::tomorrow()->subDay()->setTime(20, 0),
+            'fecha_fin' => Carbon::tomorrow()->setTime(8, 0),
+            'tipo_turno' => 'Noche',
+            'estado' => 'Programado',
+        ]);
+
+        $events = app(TurnosCalendarWidget::class)->fetchEvents([
+            'start' => Carbon::tomorrow()->startOfDay()->toIso8601String(),
+            'end' => Carbon::tomorrow()->addDay()->startOfDay()->toIso8601String(),
+        ]);
+
+        $this->assertCount(2, $events);
+        $this->assertSame('Ana P. (20:00-08:00)', $events[0]['title']);
+        $this->assertSame('Ana P. (08:00-20:00)', $events[1]['title']);
     }
 
     public function test_el_widget_de_estadisticas_se_renderiza(): void

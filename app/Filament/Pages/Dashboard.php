@@ -6,6 +6,7 @@ use App\Filament\Widgets\ActividadRecienteWidget;
 use App\Filament\Widgets\EstadisticasGeneralesWidget;
 use App\Filament\Widgets\FinanzasChartWidget;
 use App\Filament\Widgets\ProximosTurnosWidget;
+use App\Filament\Widgets\TurnosCalendarWidget;
 use Filament\Pages\Dashboard as BaseDashboard;
 
 class Dashboard extends BaseDashboard
@@ -14,6 +15,7 @@ class Dashboard extends BaseDashboard
     {
         return [
             EstadisticasGeneralesWidget::class,
+            TurnosCalendarWidget::class,
             FinanzasChartWidget::class,
             ActividadRecienteWidget::class,
             ProximosTurnosWidget::class,

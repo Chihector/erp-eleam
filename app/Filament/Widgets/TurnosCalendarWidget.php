@@ -11,6 +11,8 @@ class TurnosCalendarWidget extends FullCalendarWidget
 {
     protected static ?int $sort = 2;
 
+    protected int|string|array $columnSpan = 'full';
+
     protected function headerActions(): array
     {
         return [];
@@ -46,10 +48,16 @@ class TurnosCalendarWidget extends FullCalendarWidget
 
     public function fetchEvents(array $fetchInfo): array
     {
+        $inicioPeriodo = Carbon::parse($fetchInfo['start'])
+            ->setTimezone(config('app.timezone'));
+        $finPeriodo = Carbon::parse($fetchInfo['end'])
+            ->setTimezone(config('app.timezone'));
+
         return Turno::query()
             ->with('trabajador')
-            ->where('fecha_inicio', '>=', $fetchInfo['start'])
-            ->where('fecha_fin', '<=', $fetchInfo['end'])
+            ->where('fecha_inicio', '<', $finPeriodo->toDateTimeString())
+            ->where('fecha_fin', '>', $inicioPeriodo->toDateTimeString())
+            ->orderBy('fecha_inicio')
             ->get()
             ->map(function (Turno $turno) {
                 $inicio = Carbon::parse($turno->fecha_inicio)->format('H:i');

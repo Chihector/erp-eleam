@@ -8,7 +8,7 @@ Sistema de gestión de personal, planificación de turnos, control de asistencia
 | --- | --- |
 | Versión publicada | **v0.2.0** (2026-11-17) |
 | Estado | Piloto técnico / demostración — no aprobado para producción ni pagos reales |
-| Pruebas | SQLite: 128 aprobadas, 1 omitida (487 aserciones) · PostgreSQL 17: 129 aprobadas (493 aserciones); CI verde el 2026-11-25 |
+| Pruebas | SQLite: 129 aprobadas, 1 omitida (490 aserciones) · PostgreSQL 17: suite verificada en CI |
 | Dependencias | 0 avisos en auditorías Composer y npm (2026-11-25) |
 | Instalador | `ERP-ELEAM-Setup-0.2.0.exe` (pendiente: PC limpio y firma) |
 | Detalle | [Notas de lanzamiento v0.2.0](docs/RELEASE_NOTES_0.2.0.md) |
@@ -142,6 +142,7 @@ Sistema de gestión de personal, planificación de turnos, control de asistencia
 
 ### ✅ Etapa 12: Dashboard operativo, notificaciones y respaldos
 - [x] Dashboard con tarjetas de trabajadores, contratos por vencer, licencias activas, finiquitos pendientes, vacaciones y riesgo DT.
+- [x] Calendario de turnos en el dashboard, con persona, fecha y horario; incluye turnos nocturnos que cruzan el límite del período mostrado.
 - [x] Gráfico de gastos vs. ingresos de los últimos 12 meses, actividad reciente y próximos turnos.
 - [x] Cálculo eficiente del saldo de vacaciones, sin consultas N+1 en listados y widgets.
 - [x] Notificaciones diarias por correo y en base de datos: contratos por vencer (30/15/7/3/1 días), vacaciones acumuladas y licencias médicas por vencer o vencidas.

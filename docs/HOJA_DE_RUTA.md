@@ -86,7 +86,7 @@ no un requisito para terminar la instalación inicial en el PC.
 ### P0 — Cerrar antes de entregar
 
 - [x] Ejecutar la suite completa en SQLite en memoria y registrar el resultado:
-  **128 pruebas aprobadas, 1 omitida y 487 aserciones** (verificación
+  **129 pruebas aprobadas, 1 omitida y 490 aserciones** (verificación
   2026-11-25, después de actualizar dependencias). La omitida es el ensayo de
   `pg_dump`, exclusivo de PostgreSQL.
   Incluye previsión por trabajador, SIS, IUSC, cierre/reapertura, permisos,
@@ -249,8 +249,8 @@ operativos definidos y aceptación legal/contable documentada. No usar
   - `ParametroLegalServiceTest`: actualización, verificación y conservación de
     topes.
   - `LibroRemuneracionesTest`: neutralización de fórmulas y separadores.
-  - `DashboardWidgetsTest`: renderiza el dashboard y sus cuatro widgets con
-    datos reales.
+  - `DashboardWidgetsTest`: cubre los widgets del dashboard y el calendario de
+    turnos, incluyendo persona, horarios y turnos nocturnos entre períodos.
   - `NotificacionesDiariasTest`: detecta contratos, vacaciones y licencias, y
     respeta el modo `--dry-run`.
   - `ComandosMantenimientoTest`: comandos programados, limpieza de logs,

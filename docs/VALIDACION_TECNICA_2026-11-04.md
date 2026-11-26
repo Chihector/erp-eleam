@@ -44,7 +44,7 @@ CSV y componentes Symfony que tenían avisos publicados.
 
 | Comprobación | Resultado |
 | --- | --- |
-| Suite SQLite (`php artisan test`) | 128 aprobadas, 1 omitida, 487 aserciones |
+| Suite SQLite (`php artisan test`) | 129 aprobadas, 1 omitida, 490 aserciones |
 | Compilación frontend (`npm run build`) | Correcta |
 | Estilo PHP (`vendor/bin/pint --test`) | Reporta diferencias de formato preexistentes en 40 archivos; no se modificó código PHP |
 | Metadatos (`composer validate --no-check-publish`) | Válidos |
