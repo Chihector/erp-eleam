@@ -9,7 +9,7 @@ ELEAM en Chile. Tiene módulos de trabajadores, contratos, turnos, asistencia,
 vacaciones, licencias, finanzas, remuneraciones y finiquitos.
 
 El proyecto está **unificado en una sola rama** (`master` en GitHub), publicada
-y sincronizada en `Chihector/erp-eleam` y `chicohector953/Erp-eleam`.
+y sincronizada en `Chihector/erp-eleam` (único remoto).
 La copia de trabajo actual está en
 `C:\Users\hecto\OneDrive\Escritorio\Proyectos\Erp eleam`. El trabajo funcional
 quedó en el commit `129358f` y la documentación de entrega en el commit
@@ -18,9 +18,7 @@ Detalle en [RELEASE_NOTES_0.2.0.md](RELEASE_NOTES_0.2.0.md).
 
 ## Estado de código y entorno local
 
-- Repositorios remotos (ambos alineados con local):
-  `https://github.com/Chihector/erp-eleam.git` (upstream, `chihector`) y
-  `https://github.com/chicohector953/Erp-eleam.git` (`origin`).
+- Remoto (`origin`): `https://github.com/Chihector/erp-eleam.git`.
 - Rama: `master`, sin commits pendientes de push.
 - Etiqueta publicada: `v0.2.0` (Release en ambos repositorios).
 - PHP local: 8.2.12; cumple el requisito `^8.2` y tiene `pdo_pgsql`.

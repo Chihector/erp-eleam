@@ -82,7 +82,7 @@ en el cálculo. Incluye la suite automatizada en verde en SQLite y PostgreSQL.
 - Commit de documentación de esta release: el apuntado por la etiqueta `v0.2.0`.
 - Repositorios publicados (ambos sincronizados):
   - `https://github.com/Chihector/erp-eleam.git`
-  - `https://github.com/chicohector953/Erp-eleam.git`
+  - `https://github.com/Chihector/erp-eleam.git`
 - Documentación de detalle: `docs/VALIDACION_TECNICA_2026-11-04.md`,
   `docs/HOJA_DE_RUTA.md`, `docs/CONTEXTO_DEL_PROYECTO.md` y
   `docs/CONTINUAR_CON_IA.md`.

@@ -69,7 +69,7 @@ y tu correo):
 ```bash
 sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/chicohector953/Erp-eleam/master/deploy/instalar-servidor.sh)" \
     erp.tu-eleam.cl \
-    https://github.com/chicohector953/Erp-eleam.git \
+    https://github.com/Chihector/erp-eleam.git \
     tu-correo@tu-eleam.cl
 ```
 

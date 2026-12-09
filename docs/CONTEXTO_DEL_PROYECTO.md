@@ -21,8 +21,8 @@ ni reportes oficiales.
 - La integración posterior agrega dashboard operativo, notificaciones diarias,
   reportes PDF, respaldo a Google Drive, tareas programadas, IUSC, origen de días
   desde licencias/asistencias y cierre/reapertura de liquidaciones.
-- La rama `master` se publica en GitHub (en `Chihector/erp-eleam` y
-  `chicohector953/Erp-eleam`) con la etiqueta **`v0.2.0`** y un workflow de
+- La rama `master` se publica en GitHub (`Chihector/erp-eleam`) con la
+  etiqueta **`v0.2.0`** y un workflow de
   GitHub Actions que ejecuta la suite en PostgreSQL 17 (PHP 8.3) en cada push
   o pull request. Las notas de la versión están en
   [RELEASE_NOTES_0.2.0.md](RELEASE_NOTES_0.2.0.md).

@@ -192,7 +192,7 @@ restauración de un respaldo.
    restauración completa con adjuntos.
 7. **Commit y etiqueta:** el trabajo funcional se publicó en `129358f` y la
    documentación de entrega en el commit apuntado por `v0.2.0`, con push a
-   `Chihector/erp-eleam` y `chicohector953/Erp-eleam` y GitHub Release en
+   `Chihector/erp-eleam` y GitHub Release en
    ambos. Los artefactos de `dist/` son anteriores al commit (`HEAD=33bd5c8`
    al compilarse), por lo que deben reconstruirse desde la etiqueta; hashes y
    detalle en [RELEASE_NOTES_0.2.0.md](RELEASE_NOTES_0.2.0.md).

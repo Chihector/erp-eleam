@@ -217,7 +217,7 @@ accesible desde cualquier PC o teléfono sin depender de una PC encendida:
 ```bash
 # En un servidor Ubuntu limpio (VPS), un solo comando:
 sudo bash deploy/instalar-servidor.sh erp.tu-eleam.cl \
-     https://github.com/chicohector953/Erp-eleam.git tu-correo@dominio.cl
+     https://github.com/Chihector/erp-eleam.git tu-correo@dominio.cl
 ```
 
 📖 **Guía completa paso a paso:**

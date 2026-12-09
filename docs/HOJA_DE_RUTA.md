@@ -220,9 +220,8 @@ operativos definidos y aceptación legal/contable documentada. No usar
   resumen publicado en [RELEASE_NOTES_0.2.0.md](RELEASE_NOTES_0.2.0.md).
 - Repositorio: el trabajo funcional quedó en el commit `129358f` (*feat: backups
   locales, instalador Windows y mejoras de liquidaciones*) y la documentación
-  de entrega en el commit apuntado por la etiqueta. `master` está **publicado y
-  sincronizado en los dos remotos**: `Chihector/erp-eleam` y
-  `chicohector953/Erp-eleam`. No implica validación legal ni autorización de
+  de entrega en el commit apuntado por la etiqueta. `master` está **publicado
+  en** `Chihector/erp-eleam`. No implica validación legal ni autorización de
   producción.
 - Etiqueta publicada: **`v0.2.0`**, con GitHub Release en ambos repositorios.
 - Artefactos: los binarios de `dist/` se construyeron el 2026-11-04 con

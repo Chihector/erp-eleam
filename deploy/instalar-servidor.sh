@@ -7,7 +7,7 @@
 #
 # Uso (en el servidor, como root o con sudo):
 #   sudo bash deploy/instalar-servidor.sh erp.midominio.cl \
-#        https://github.com/chicohector953/Erp-eleam.git \
+#        https://github.com/Chihector/erp-eleam.git \
 #        correo@midominio.cl
 #
 # El tercer argumento (correo) es opcional: si se indica, se activa HTTPS
@@ -19,7 +19,7 @@
 set -euo pipefail
 
 DOMINIO="${1:-}"
-REPO="${2:-https://github.com/chicohector953/Erp-eleam.git}"
+REPO="${2:-https://github.com/Chihector/erp-eleam.git}"
 CORREO_HTTPS="${3:-}"
 
 APP_DIR="/var/www/eleam"
