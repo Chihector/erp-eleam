@@ -21,6 +21,12 @@ class RoleSeeder extends Seeder
         Role::firstOrCreate(['name' => 'contador']);
         Role::firstOrCreate(['name' => 'solo lectura']);
 
+        // Roles clínicos y de apoyo: pueden consultar el panel y pedir
+        // vacaciones; la gestión la controlan las Policies.
+        foreach (['enfermera jefe', 'doctor jefe', 'tens', 'nutricionista', 'kinesiologo'] as $nombre) {
+            Role::firstOrCreate(['name' => $nombre]);
+        }
+
         // Nunca crear cuentas conocidas fuera del entorno local.
         if (! app()->environment('local')) {
             $this->command?->warn('Entorno no local: no se crean usuarios de ejemplo. Usa php artisan eleam:admin-crear.');

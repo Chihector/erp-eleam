@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 class VerificarBackup extends Command
 {
     protected $signature = 'eleam:verificar-backup
-                            {archivo : Carpeta de respaldo o archivo .sqlite/.dump}
+                            {archivo : Carpeta de respaldo o archivo .dump}
                             {--storage= : ZIP de storage/app si no está junto al respaldo}';
 
     protected $description = 'Verifica un respaldo restaurándolo en una base temporal y revisando sus archivos';
@@ -52,10 +52,10 @@ class VerificarBackup extends Command
 
         $errores = $this->verificarHashes($carpeta, $manifest);
 
-        if (str_ends_with(strtolower($archivoDb), '.dump')) {
-            $errores = array_merge($errores, $this->verificarPostgres($archivoDb));
+        if (! str_ends_with(strtolower($archivoDb), '.dump')) {
+            $errores[] = 'El respaldo debe ser un volcado PostgreSQL (.dump): '.$archivoDb;
         } else {
-            $errores = array_merge($errores, $this->verificarSqlite($archivoDb));
+            $errores = array_merge($errores, $this->verificarPostgres($archivoDb));
         }
 
         if ($archivoStorage !== null) {
@@ -107,50 +107,6 @@ class VerificarBackup extends Command
                     $errores[] = "El hash de {$tipo} no coincide; el archivo pudo corromperse.";
                 }
             }
-        }
-
-        return $errores;
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function verificarSqlite(string $archivo): array
-    {
-        $errores = [];
-
-        try {
-            $pdo = new \PDO('sqlite:'.$archivo, null, null, [
-                \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
-            ]);
-
-            $integridad = $pdo->query('PRAGMA integrity_check')->fetchColumn();
-
-            if ($integridad !== 'ok') {
-                $errores[] = 'SQLite reportó un problema de integridad: '.$integridad;
-
-                return $errores;
-            }
-
-            $tablas = (int) $pdo->query(
-                "select count(*) from sqlite_master where type = 'table' and name not like 'sqlite_%'"
-            )->fetchColumn();
-
-            $migraciones = $this->contarMigraciones($pdo);
-
-            $this->line("   Tablas: {$tablas}; migraciones: {$migraciones}");
-
-            if ($tablas < 10) {
-                $errores[] = "El respaldo contiene muy pocas tablas ({$tablas}); parece incompleto.";
-            }
-
-            $origen = config('database.connections.'.config('database.default'), []);
-
-            if (($origen['driver'] ?? null) === 'sqlite' && ($origen['database'] ?? null) !== ':memory:') {
-                $this->compararConBaseActual($tablas, $migraciones, $errores);
-            }
-        } catch (\Throwable $e) {
-            $errores[] = 'No se pudo abrir el respaldo SQLite: '.$e->getMessage();
         }
 
         return $errores;
@@ -238,16 +194,9 @@ class VerificarBackup extends Command
      */
     private function compararConBaseActual(int $tablas, int $migraciones, array &$errores): void
     {
-        try {
-            $tablasActuales = (int) DB::selectOne(
-                "select count(*) as total from information_schema.tables where table_schema = 'public'"
-            )->total ?? 0;
-        } catch (\Throwable) {
-            // SQLite no usa information_schema; el conteo se hace aparte.
-            $tablasActuales = (int) DB::selectOne(
-                "select count(*) as total from sqlite_master where type = 'table' and name not like 'sqlite_%'"
-            )->total ?? 0;
-        }
+        $tablasActuales = (int) (DB::selectOne(
+            "select count(*) as total from information_schema.tables where table_schema = 'public'"
+        )->total ?? 0);
 
         try {
             $migracionesActuales = (int) DB::table('migrations')->count();
@@ -261,15 +210,6 @@ class VerificarBackup extends Command
 
         if ($migraciones !== $migracionesActuales) {
             $errores[] = "El respaldo tiene {$migraciones} migraciones y la base actual {$migracionesActuales}.";
-        }
-    }
-
-    private function contarMigraciones(\PDO $pdo): int
-    {
-        try {
-            return (int) $pdo->query('select count(*) from migrations')->fetchColumn();
-        } catch (\Throwable) {
-            return 0;
         }
     }
 
@@ -324,7 +264,7 @@ class VerificarBackup extends Command
             return $ruta.DIRECTORY_SEPARATOR.$nombre;
         }
 
-        foreach (['database.sqlite', 'database.dump'] as $candidato) {
+        foreach (['database.dump'] as $candidato) {
             if (File::exists($ruta.DIRECTORY_SEPARATOR.$candidato)) {
                 return $ruta.DIRECTORY_SEPARATOR.$candidato;
             }

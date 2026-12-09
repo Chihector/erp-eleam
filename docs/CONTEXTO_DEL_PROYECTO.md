@@ -23,29 +23,21 @@ ni reportes oficiales.
   desde licencias/asistencias y cierre/reapertura de liquidaciones.
 - La rama `master` se publica en GitHub (en `Chihector/erp-eleam` y
   `chicohector953/Erp-eleam`) con la etiqueta **`v0.2.0`** y un workflow de
-  GitHub Actions que ejecuta la suite en SQLite (PHP 8.2) y PostgreSQL 17
-  (PHP 8.3) en cada push o pull request. Las notas de la versión están en
+  GitHub Actions que ejecuta la suite en PostgreSQL 17 (PHP 8.3) en cada push
+  o pull request. Las notas de la versión están en
   [RELEASE_NOTES_0.2.0.md](RELEASE_NOTES_0.2.0.md).
-- **Verificación local 2026-11-04**: PostgreSQL 18.3 nativo en Windows validado con
-  129 tests y 493 aserciones, todos en verde. Incluye test real de `pg_dump`/`pg_restore`.
-- **Instalador de escritorio 2026-11-04**: `ERP-ELEAM-Setup-0.2.0.exe` (24,7 MB,
-  Inno Setup 6.7.3) compilado y probado en el PC de desarrollo, con datos
-  separados del programa, bandeja del sistema, respaldos automáticos y
-  actualizador con reversa. **Pendiente:** prueba en un PC Windows limpio y
-  firma digital. Los binarios se construyeron con `HEAD=33bd5c8`, anteriores al
-  commit funcional `129358f`: hay que reconstruirlos desde `v0.2.0` y
-  actualizar los hashes de `CHECKSUMS.sha256`. Ver
-  [validación técnica](VALIDACION_TECNICA_2026-11-04.md) y
-  [notas de lanzamiento](RELEASE_NOTES_0.2.0.md).
-- La validación en PostgreSQL obligó a guardar `notifications.data` como JSON;
-  las consultas `data->>` ya funcionan en ambos motores.
-- El respaldo a Google Drive soporta SQLite (`VACUUM INTO`) y PostgreSQL
-  (`pg_dump`/`pg_restore`). Las liquidaciones usan soft delete y se pueden
-  restaurar desde el panel solo como administrador.
+- **PostgreSQL es la única base de datos** desde el 2026-12-09. Se retiraron
+  SQLite, Docker y el instalador de escritorio; el despliegue previsto es la
+  app web (VPS Ubuntu + Nginx + PostgreSQL + HTTPS).
+- **Verificación 2026-12-09**: suite completa en PostgreSQL 18.3 local:
+  130 pruebas y 496 aserciones en verde, incluido `pg_dump`/`pg_restore` real.
+- `notifications.data` se guarda como JSON; las consultas `data->>` funcionan
+  en PostgreSQL. Las liquidaciones usan soft delete y se pueden restaurar
+  desde el panel solo como administrador.
+- El respaldo a Google Drive y el respaldo local usan `pg_dump`/`pg_restore`
+  de PostgreSQL.
 - `windows\Iniciar-ERP.bat` abre el sistema en Edge como app para pruebas
   locales; no reemplaza el servidor web de producción.
-- Docker usa PostgreSQL 17, incluye el cliente `pg_dump` y ejecuta el scheduler
-  dentro del contenedor.
 - La aplicación y sus pruebas están implementadas en Laravel; los detalles de
   cobertura y el resultado verificable más reciente se registran en
   [HOJA_DE_RUTA.md](HOJA_DE_RUTA.md).
@@ -61,12 +53,11 @@ ni reportes oficiales.
 | --- | --- |
 | Backend | PHP 8.2+ y Laravel 12 |
 | Panel | Filament 5 (`filament/filament ^5.10`) |
-| Persistencia | SQLite para desarrollo/pruebas; PostgreSQL para despliegues |
+| Persistencia | PostgreSQL 17+ (única base soportada) |
 | Autorización | Policies de Laravel y roles de Spatie Permission |
 | Reportes | DomPDF para documentos PDF; CSV para exportación de remuneraciones |
 | Frontend | Blade/Filament, CSS y JavaScript compilados con Vite |
-| Pruebas | PHPUnit con SQLite en memoria y PostgreSQL (`phpunit.pgsql.xml`; 18.3 verificado en Windows el 2026-11-04) |
-| Escritorio | Inno Setup; instalador `ERP-ELEAM-Setup-0.2.0.exe` (2026-11-04) |
+| Pruebas | PHPUnit contra PostgreSQL (`phpunit.xml`; 18.3 verificado en Windows el 2026-12-09) |
 
 Directorios que conviene conocer:
 
@@ -80,11 +71,10 @@ Directorios que conviene conocer:
 - `routes/web.php` y `resources/views/pdf`: portada y descargas protegidas de
   PDF.
 - `tests/Feature` y `tests/Unit`: pruebas automatizadas.
-- `windows`: lanzador y detención del servidor local e instalador de escritorio
-  (Inno Setup) para Windows.
+- `windows`: lanzador y detención del servidor local en Windows.
 - `tests/e2e`: scripts heredados de QA visual; no forman parte de PHPUnit ni CI.
-- `deploy`, `docker-compose.yml` y `docs/DESPLIEGUE_*`: opciones de instalación,
-  operación, respaldo y ensayo de restauración.
+- `deploy` y `docs/DESPLIEGUE_SERVIDOR.md`: instalación, operación, respaldo y
+  ensayo de restauración del servidor.
 
 ## Módulos y permisos
 
@@ -97,16 +87,17 @@ y Configuración. Las reglas descritas por el código y la guía de usuario son:
 | Jefe de Turno | Turnos, asistencias y vacaciones |
 | Contador | Gastos, ingresos y liquidaciones |
 | Solo Lectura | Consulta, sin gestión |
+| Enfermera jefe / Doctor jefe / TENS / Nutricionista / Kinesiólogo | Consulta del panel y solicitud de vacaciones; sin gestión administrativa |
 
-**Parámetros Legales** y **Usuarios** están restringidos al rol Administrador.
+**Parámetros Legales** está restringido al rol Administrador. **Usuarios** es visible para el administrador y para los jefes (jefe de turno, enfermera jefe, doctor jefe), que pueden asignar roles pero no borrar cuentas ni editar al administrador.
 Las Policies son la capa de autorización que debe proteger los recursos y las
 rutas de documentos, no solo ocultar acciones en la interfaz. Al agregar un
 módulo o una ruta nueva, agregar y ejecutar pruebas de autorización para cada rol.
 
 ## Ejecución local y pruebas
 
-Requisitos: PHP 8.2+, Composer y extensiones PHP para SQLite, entre ellas
-`pdo_sqlite`, `mbstring`, `xml`, `curl` y `intl`.
+Requisitos: PHP 8.2+, Composer, extensiones PHP `pdo_pgsql`, `mbstring`, `xml`,
+`curl` e `intl`, y PostgreSQL 17+.
 
 ```sh
 composer install
@@ -140,8 +131,8 @@ php artisan test --filter=FiniquitoTest
 php artisan test --filter=LibroRemuneracionesTest
 ```
 
-La configuración PHPUnit usa SQLite en memoria, por lo que las pruebas no deben
-modificar la base local de desarrollo.
+La configuración PHPUnit usa la base PostgreSQL `eleam_test`, por lo que las
+pruebas no deben modificar la base local de desarrollo.
 
 ## Cálculos y límites de uso
 
@@ -178,10 +169,26 @@ información oficial:
 Las pruebas automatizadas protegen el comportamiento codificado; no certifican
 por sí solas el cumplimiento normativo ni la exactitud legal de una fórmula.
 
+## Datos personales y cumplimiento (Chile)
+
+La aplicación trata datos personales sensibles (salud, previsión, remuneraciones) y debe
+usarse conforme a la **Ley 21.719** de Protección de Datos Personales, vigente desde el
+**1 de diciembre de 2026**, además de la normativa laboral chilena.
+
+Medidas presentes en el sistema: autenticación obligatoria, autorización por roles y
+políticas, auditoría de cambios, borrado lógico, acceso restringido a PDF, respaldos
+fuera de `public/` y `.env` sanitizado.
+
+Pendiente para el responsable del ELEAM: aviso de privacidad, gestión de los derechos
+del titular (acceso, rectificación, supresión, oposición), política de conservación,
+protocolo de brechas y designación del responsable del tratamiento. Los cálculos
+laborales requieren validación profesional antes de usarse para pagos o documentos
+oficiales.
+
 ## Decisiones operativas pendientes de confirmar
 
-- Elegir un único destino de despliegue (PostgreSQL en VPS o Docker) y probarlo
-  en un entorno de ensayo.
+- Probar el despliegue web (VPS con Nginx, PostgreSQL y HTTPS) en un entorno de
+  ensayo antes de abrirlo a usuarios.
 - Definir quién administra usuarios, revisa auditoría y aprueba cambios de
   parámetros legales.
 - Definir una política de respaldos, retención y recuperación probada.

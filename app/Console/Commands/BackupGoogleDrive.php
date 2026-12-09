@@ -15,13 +15,13 @@ use Illuminate\Support\Facades\Log;
 class BackupGoogleDrive extends Command
 {
     protected $signature = 'backup:google-drive
-                            {--database : Solo respaldar la base de datos (SQLite o PostgreSQL)}
+                            {--database : Solo respaldar la base de datos (PostgreSQL)}
                             {--storage : Solo respaldar storage/ (logs, uploads, etc.)}
                             {--all : Respaldar todo (BD + storage + .env)}
                             {--dry-run : Simular sin subir a Drive}
                             {--folder-id= : ID de la carpeta en Google Drive (se configura en .env: GOOGLE_DRIVE_BACKUP_FOLDER_ID)}';
 
-    protected $description = 'Realiza backup diario a Google Drive (base de datos SQLite/PostgreSQL, storage, .env)';
+    protected $description = 'Realiza backup diario a Google Drive (base de datos PostgreSQL, storage, .env)';
 
     public function __construct(private readonly RespaldoBaseDatos $respaldo)
     {
@@ -53,70 +53,48 @@ class BackupGoogleDrive extends Command
         $timestamp = Carbon::now()->format('Y-m-d_H-i-s');
         $archivosASubir = [];
 
-        // 1. Base de datos (SQLite con VACUUM INTO o PostgreSQL con pg_dump)
+        // 1. Base de datos PostgreSQL (pg_dump en formato custom)
         if ($todo || $soloDb || (! $soloDb && ! $soloStorage)) {
             $driver = $this->respaldo->driver();
-            $conexion = config('database.default');
-            $database = config("database.connections.{$conexion}.database");
-            $sqliteEnMemoria = $driver === 'sqlite' && $database === ':memory:';
 
-            if (! in_array($driver, ['sqlite', 'pgsql'], true)) {
+            if ($driver !== 'pgsql') {
                 $this->error("Motor de base de datos no soportado para respaldo: {$driver}.");
-                $this->line('   Usa SQLite o PostgreSQL, o respalda la base con la herramienta del proveedor.');
+                $this->line('   Este proyecto usa PostgreSQL.');
 
                 return Command::FAILURE;
             }
 
-            // La suite usa SQLite en memoria. En modo prueba se simula el
-            // respaldo sin exigir un archivo que por definición no existe.
-            if ($sqliteEnMemoria) {
+            $extension = 'dump';
+            $snapshot = storage_path("framework/backup_{$timestamp}_database.{$extension}");
+            $descripcion = 'Base de datos PostgreSQL (pg_dump)';
+
+            try {
+                $this->respaldo->crearRespaldo($snapshot);
+
+                $archivosASubir[] = [
+                    'origen' => $snapshot,
+                    'destino' => "backup_{$timestamp}_database.{$extension}",
+                    'tipo' => 'database',
+                    'descripcion' => $descripcion,
+                ];
+            } catch (\Throwable $e) {
                 if (! $dryRun) {
-                    $this->error('La base SQLite en memoria no se puede respaldar.');
+                    $this->error('No se pudo respaldar la base de datos: '.$e->getMessage());
 
                     return Command::FAILURE;
                 }
 
+                // En modo prueba no se exige pg_dump instalado: se informa
+                // y se simula el archivo para validar el resto del flujo.
+                $this->warn('No se pudo generar el respaldo real: '.$e->getMessage());
+                $this->line('  [DRY-RUN] Se simula el respaldo de la base de datos.');
+
                 $archivosASubir[] = [
-                    'origen' => ':memory:',
-                    'destino' => "backup_{$timestamp}_database.sqlite",
+                    'origen' => ':simulado:',
+                    'destino' => "backup_{$timestamp}_database.{$extension}",
                     'tipo' => 'database',
-                    'descripcion' => 'Base de datos SQLite en memoria (simulación)',
+                    'descripcion' => $descripcion.' (simulación)',
                 ];
-            } else {
-                $extension = $driver === 'pgsql' ? 'dump' : 'sqlite';
-                $snapshot = storage_path("framework/backup_{$timestamp}_database.{$extension}");
-                $descripcion = $driver === 'pgsql'
-                    ? 'Base de datos PostgreSQL (pg_dump)'
-                    : 'Base de datos SQLite (copia consistente)';
-
-                try {
-                    $this->respaldo->crearRespaldo($snapshot);
-
-                    $archivosASubir[] = [
-                        'origen' => $snapshot,
-                        'destino' => "backup_{$timestamp}_database.{$extension}",
-                        'tipo' => 'database',
-                        'descripcion' => $descripcion,
-                    ];
-                } catch (\Throwable $e) {
-                    if (! $dryRun) {
-                        $this->error('No se pudo respaldar la base de datos: '.$e->getMessage());
-
-                        return Command::FAILURE;
-                    }
-
-                    // En modo prueba no se exige pg_dump instalado: se informa
-                    // y se simula el archivo para validar el resto del flujo.
-                    $this->warn('No se pudo generar el respaldo real: '.$e->getMessage());
-                    $this->line('  [DRY-RUN] Se simula el respaldo de la base de datos.');
-
-                    $archivosASubir[] = [
-                        'origen' => ':simulado:',
-                        'destino' => "backup_{$timestamp}_database.{$extension}",
-                        'tipo' => 'database',
-                        'descripcion' => $descripcion.' (simulación)',
-                    ];
-                }
             }
         }
 
@@ -354,7 +332,6 @@ class BackupGoogleDrive extends Command
         $ext = strtolower(pathinfo($archivo, PATHINFO_EXTENSION));
 
         return match ($ext) {
-            'sqlite' => 'application/x-sqlite3',
             'zip' => 'application/zip',
             'txt' => 'text/plain',
             default => 'application/octet-stream',

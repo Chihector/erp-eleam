@@ -8,9 +8,9 @@ Sistema de gestión de personal, planificación de turnos, control de asistencia
 | --- | --- |
 | Versión publicada | **v0.2.0** (2026-11-17) |
 | Estado | Piloto técnico / demostración — no aprobado para producción ni pagos reales |
-| Pruebas | SQLite: 129 aprobadas, 1 omitida (490 aserciones) · PostgreSQL 17: 130 aprobadas (496 aserciones); CI verde el 2026-11-25 |
-| Dependencias | 0 avisos en auditorías Composer y npm (2026-11-25) |
-| Instalador | `ERP-ELEAM-Setup-0.2.0.exe` (pendiente: PC limpio y firma) |
+| Base de datos | **PostgreSQL** (única soportada desde 2026-12-09; SQLite y Docker retirados) |
+| Pruebas | PostgreSQL 17: **138 aprobadas (535 aserciones)**; revalidado el 2026-12-09 |
+| Dependencias | 0 avisos en auditorías Composer y npm (2026-12-09, Filament 5.12.5) |
 | Detalle | [Notas de lanzamiento v0.2.0](docs/RELEASE_NOTES_0.2.0.md) |
 
 ---
@@ -19,9 +19,10 @@ Sistema de gestión de personal, planificación de turnos, control de asistencia
 
 - **Backend:** Laravel 12 (PHP 8.2+)
 - **Panel Administrativo:** FilamentPHP 5
-- **Base de Datos:** SQLite (optimizado con modo WAL y transacciones concurrentes)
+- **Base de Datos:** PostgreSQL 17+ (SQLite y Docker fueron retirados el 2026-12-09)
 - **Calendario Interactivo:** FullCalendar (`saade/filament-fullcalendar`)
 - **Gestión de Permisos:** Spatie Laravel Permission
+- **Inicio de sesión social:** Laravel Socialite (Google)
 - **Auditoría de Registros:** Owen-It Laravel Auditing
 - **Generación de Reportes:** Barryvdh DomPDF
 - **Pruebas Automatizadas:** Pest & PHPUnit
@@ -31,9 +32,8 @@ Sistema de gestión de personal, planificación de turnos, control de asistencia
 ## 📌 Progreso y Funcionalidades Implementadas
 
 ### ✅ Etapa 0: Configuración y Optimización Base
-- [x] Configuración de Laravel 12 con SQLite en modo WAL (`DB_JOURNAL_MODE=WAL`, `DB_SYNCHRONOUS=NORMAL`, `DB_BUSY_TIMEOUT=5000`) para alto rendimiento en Windows.
+- [x] Configuración de Laravel 12 con **PostgreSQL** como única base de datos (SQLite se retiró el 2026-12-09).
 - [x] Idioma regionalizado en Español (`es`) y zona horaria de Chile (`America/Santiago`).
-- [x] Concurrencia de servidor local habilitada (`PHP_CLI_SERVER_WORKERS=4`).
 - [x] Caché y optimización de componentes e iconos Filament precompilados.
 
 ### ✅ Etapa 1: Trabajadores, Contratos y Accesos
@@ -46,6 +46,8 @@ Sistema de gestión de personal, planificación de turnos, control de asistencia
     - **Jefe de Turno:** gestiona turnos, asistencias y vacaciones; solo consulta el resto.
     - **Contador:** gestiona gastos, ingresos y liquidaciones; solo consulta el resto.
     - **Solo Lectura:** únicamente consulta (ver, sin modificar).
+    - **Roles clínicos** (enfermera jefe, doctor jefe, TENS, nutricionista, kinesiólogo): consulta del panel y solicitud de vacaciones; sin gestión administrativa.
+    - Los jefes (jefe de turno, enfermera jefe, doctor jefe) además pueden ver la gestión de usuarios y asignar roles, pero no borrar cuentas ni editar al administrador.
 
 ### ✅ Etapa 2: Módulo de Turnos y Calendario
 - [x] Modelo `Turno` con tipo de jornada, estado (Programado, Completado, Ausente) y observaciones.
@@ -60,6 +62,8 @@ Sistema de gestión de personal, planificación de turnos, control de asistencia
 
 ### ✅ Etapa 3: Módulo de Vacaciones
 - [x] Registro y aprobación de solicitudes de días de vacaciones hábiles.
+- [x] Flujo de aprobación: la solicitud queda **Pendiente**, se notifica a jefes y administradores, y solo ellos pueden aprobarla o rechazarla.
+- [x] Aviso de un mes: se advierte (sin bloquear) cuando la solicitud se hace con menos de 30 días de anticipación.
 - [x] **Cálculo automático de Saldo Legal:** 1.25 días hábiles acumulados por cada mes trabajado desde la fecha de ingreso, descontando días aprobados.
 - [x] Notificación visual del saldo disponible en tiempo real.
 
@@ -92,6 +96,7 @@ Sistema de gestión de personal, planificación de turnos, control de asistencia
 
 ### ✅ Etapa 7: Experiencia Móvil y Autenticación Flexible
 - [x] **Inicio de sesión híbrido (Correo O RUT):** El usuario puede ingresar usando su correo electrónico o su RUT chileno (con o sin puntos/guión).
+- [x] **Inicio de sesión y creación de cuenta con Google:** Un trabajador puede entrar con su cuenta de Google; si el correo no existe, se crea con el rol mínimo *Solo Lectura* y el administrador le asigna su rol real (TENS, nutricionista, enfermera jefe, doctor jefe, etc.).
 - [x] **Interfaz de inicio de sesión de alto contraste:** Botón principal *"Entrar al Sistema"* azul vibrante y botón del ojito estilizado para mostrar/ocultar contraseña táctilmente.
 - [x] **Acceso en red local Wi-Fi:** Configurado para conectarse desde cualquier teléfono o tablet conectada a la misma red local.
 
@@ -101,17 +106,16 @@ Sistema de gestión de personal, planificación de turnos, control de asistencia
 - [x] Portada de bienvenida en español, con enlaces directos al panel de administración y al inicio de sesión.
 - [x] Pruebas de regresión para confirmar el idioma del inicio de sesión, la portada, el panel y los mensajes de validación.
 
-### ✅ Etapa 9: Menú simplificado y despliegue con Docker + PostgreSQL
+### ✅ Etapa 9: Menú simplificado y despliegue web con PostgreSQL
 - [x] **Menú lateral organizado en 4 secciones colapsables** para reducir la carga visual:
   - **Operación:** Turnos, Asistencias, Vacaciones, Licencias Médicas.
   - **Personal:** Trabajadores, Contratos.
   - **Finanzas:** Ingresos, Gastos, Liquidaciones, Finiquitos.
   - **Configuración:** Parámetros Legales, Usuarios *(visibles solo para el Administrador)*.
 - [x] Iconos distintivos por módulo y visibilidad automática según el rol del usuario.
-- [x] **Despliegue profesional con Docker:** `Dockerfile` (nginx + PHP-FPM + OPcache), `docker-compose.yml` (aplicación + PostgreSQL 17) y guía completa en **[docs/DESPLIEGUE_DOCKER.md](docs/DESPLIEGUE_DOCKER.md)**.
-- [x] **Migración de datos SQLite → PostgreSQL en un comando:** `php artisan eleam:migrate-sqlite` (copia tablas, convierte booleanos y sincroniza secuencias).
-- [x] **Índices de rendimiento** en turnos, asistencias, liquidaciones, vacaciones, gastos e ingresos para acelerar las consultas más frecuentes.
-- [x] **Despliegue como App Web sin Docker:** instalador automático para servidor Ubuntu (`deploy/instalar-servidor.sh`), script de actualización (`deploy/actualizar.sh`), respaldo automático (`deploy/respaldar.sh`) y guía en **[docs/DESPLIEGUE_SERVIDOR.md](docs/DESPLIEGUE_SERVIDOR.md)**.
+- [x] **Base de datos PostgreSQL** en desarrollo, pruebas y despliegue (Docker y SQLite retirados).
+- [x] **Índices de rendimiento** en turnos, asistencias, liquidaciones, vacaciones, gastos, ingresos y notificaciones.
+- [x] **Despliegue como App Web**: instalador automático para servidor Ubuntu (`deploy/instalar-servidor.sh`), script de actualización (`deploy/actualizar.sh`), respaldo automático (`deploy/respaldar.sh`) y guía en **[docs/DESPLIEGUE_SERVIDOR.md](docs/DESPLIEGUE_SERVIDOR.md)**.
 - [x] **Comando para crear/restablecer administradores con clave segura:** `php artisan eleam:admin-crear`.
 
 ### ✅ Etapa 10: Licencias Médicas, Finiquitos y Libro de Remuneraciones DT
@@ -138,7 +142,7 @@ Sistema de gestión de personal, planificación de turnos, control de asistencia
 - [x] **Búsqueda tolerante a tildes y mayúsculas:** escribir `hector` encuentra a **Héctor**, `munoz` a **Muñoz** y `gonzalez` a **González**, tanto en los selectores de trabajador como en el buscador de todas las tablas.
 - [x] Aplica a los selectores de **Turnos, Asistencias, Contratos, Vacaciones, Licencias Médicas, Finiquitos y Liquidaciones** (incluido el botón *"Generar Liquidación Mensual"*).
 - [x] **Búsqueda de RUT con o sin formato:** `19486694`, `19.486.694-1` y `19486694-1` encuentran al mismo trabajador.
-- [x] Implementado con `App\Support\Buscador`, que normaliza el término buscado y los datos en PHP y en SQL (compatible con SQLite y PostgreSQL).
+- [x] Implementado con `App\Support\Buscador`, que normaliza el término buscado y los datos en PHP y en SQL (PostgreSQL).
 
 ### ✅ Etapa 12: Dashboard operativo, notificaciones y respaldos
 - [x] Dashboard con tarjetas de trabajadores, contratos por vencer, licencias activas, finiquitos pendientes, vacaciones y riesgo DT.
@@ -147,58 +151,33 @@ Sistema de gestión de personal, planificación de turnos, control de asistencia
 - [x] Cálculo eficiente del saldo de vacaciones, sin consultas N+1 en listados y widgets.
 - [x] Notificaciones diarias por correo y en base de datos: contratos por vencer (30/15/7/3/1 días), vacaciones acumuladas y licencias médicas por vencer o vencidas.
 - [x] Reportes PDF semanales y mensuales de notificaciones, con envío opcional a administradores.
-- [x] Respaldo automático a Google Drive de la base de datos, `storage/` y un `.env` sanitizado. En SQLite se copia con `VACUUM INTO` (incluye las transacciones del WAL); en PostgreSQL se usa `pg_dump` en formato custom, restaurable con `pg_restore`. Requiere credenciales y carpeta de Drive; si no están configuradas, la tarea programada se omite. En PostgreSQL el servidor necesita el cliente `pg_dump` o la variable `PG_DUMP_PATH`.
-- [x] Scheduler con tareas diarias, semanales y mensuales; comandos de mantenimiento `log:clear` y `db:optimize`. El instalador de servidor configura el cron de Laravel, Docker lo ejecuta en el contenedor y en local se usa `php artisan schedule:work`.
+- [x] Respaldo automático a Google Drive de la base de datos, `storage/` y un `.env` sanitizado. La base PostgreSQL se vuelca con `pg_dump` en formato custom, restaurable con `pg_restore`. Requiere credenciales y carpeta de Drive; si no están configuradas, la tarea programada se omite. El servidor necesita el cliente `pg_dump` o la variable `PG_DUMP_PATH`.
+- [x] Scheduler con tareas diarias, semanales y mensuales; comandos de mantenimiento `log:clear` y `db:optimize`. El instalador de servidor configura el cron de Laravel; en local se usa `php artisan schedule:work`.
 - [x] Pruebas de dashboard, notificaciones, reportes, respaldo simulado, respaldo/restauración de PostgreSQL y comandos programados.
 
 ---
 
 ## 💻 Puesta en Marcha Rápida
 
-### Instalación en Windows (recomendada)
+### Instalación local con PostgreSQL
 
-ERP ELEAM se instala como una aplicación de escritorio para **un PC con
-Windows 10/11 x64**: incluye su propio runtime PHP, no requiere instalar PHP,
-Composer ni Node, y guarda los datos fuera de la carpeta del programa. Desde
-2026-11-04 existe el instalador **`ERP-ELEAM-Setup-0.2.0.exe`**, compilado con
-Inno Setup y probado en el PC de desarrollo.
+Requisitos: PHP 8.2+, Composer, Node.js y un servidor PostgreSQL 17+.
 
-1. Ejecuta `ERP-ELEAM-Setup-0.2.0.exe` (generado en `dist\`; ver
-   [instalación en Windows](docs/INSTALACION_WINDOWS.md) para construirlo y
-   usarlo).
-2. En el primer inicio se crean la base SQLite, las migraciones y el
-   administrador con una contraseña aleatoria que se muestra una sola vez.
-3. El panel queda disponible en `http://127.0.0.1:<puerto>/admin`; la bandeja
-   del sistema permite abrir, respaldar, actualizar y detener el servidor.
+1. Crea la base de datos y su usuario en PostgreSQL (por ejemplo
+   `CREATE DATABASE eleam OWNER eleam;`).
+2. Copia `.env.example` a `.env`, define `DB_CONNECTION=pgsql`, `DB_HOST`,
+   `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` y `DB_PASSWORD`, y genera la clave
+   con `php artisan key:generate`.
+3. Instala dependencias y compila los assets:
+   `composer install` y `npm install && npm run build`.
+4. Aplica el esquema y los datos iniciales: `php artisan migrate --seed`.
+5. Actualiza UF/UTM con `php artisan eleam:parametros-actualizar` (o ingresa
+   los valores manualmente en el panel) y crea tu administrador con
+   `php artisan eleam:admin-crear admin@eleam.cl`.
+6. Inicia el servidor con `php artisan serve`.
 
-Antes de distribuirlo a otros equipos, falta probarlo en un **PC Windows
-limpio** y firmar el ejecutable. Es una instalación para un solo PC; no la
-expongas a la red ni a internet.
-
-### Paquete portable para Windows (preview)
-
-También existe un paquete portable de preview que incluye PHP, las dependencias y SQLite; en el
-PC de uso no necesitas instalar PHP, Composer ni Node.js. Para construirlo desde
-la carpeta del proyecto en el PC de desarrollo (con PHP 8.2+, Composer y Node.js
-instalados), ejecuta:
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows\Preparar-ERP-Portatil.ps1
-```
-
-El archivo se genera en `dist\ERP-ELEAM-portable-preview.zip`. Copia el ZIP al
-PC de destino, extráelo en una carpeta donde tu usuario pueda escribir y abre
-`windows\Iniciar-ERP.bat`. En el primer inicio se crea la base, se aplican las
-migraciones y se solicita la información del administrador; la contraseña
-generada se muestra una sola vez. El panel queda en
-`http://127.0.0.1:8000/admin`; usa `windows\Detener-ERP.bat` para cerrar el
-servidor.
-
-Esta versión es solo para ese PC y no debe exponerse a la red ni a internet.
-El ZIP es un artefacto local ignorado por Git; las instrucciones y scripts sí
-forman parte del repositorio. Antes de distribuirlo, pruébalo en otro PC Windows
-limpio. Consulta la [guía de instalación portable](docs/INSTALACION_WINDOWS_PORTATIL.md)
-para los límites, copias de seguridad y demás pasos.
+En Windows también puedes usar `windows\Iniciar-ERP.bat` para abrir el
+servidor local y Edge en modo app, y `windows\Detener-ERP.bat` para cerrarlo.
 
 ### Servidor local para desarrollo y pruebas
 
@@ -224,24 +203,13 @@ El scheduler envía notificaciones, genera reportes y ejecuta mantenciones. En u
 ```bash
 php artisan schedule:work
 ```
-En producción, el instalador de servidor configura el cron de Laravel y Docker
-incluye el scheduler en el contenedor; si instalas de otra forma, agrégalo
-manualmente. El respaldo a Google Drive se ejecuta si existen
-`GOOGLE_DRIVE_CREDENTIALS_PATH` y `GOOGLE_DRIVE_BACKUP_FOLDER_ID`. En
-PostgreSQL requiere `pg_dump` instalado o `PG_DUMP_PATH` configurado.
+En producción, el instalador de servidor configura el cron de Laravel; si
+instalas de otra forma, agrégalo manualmente. El respaldo a Google Drive se
+ejecuta si existen `GOOGLE_DRIVE_CREDENTIALS_PATH` y
+`GOOGLE_DRIVE_BACKUP_FOLDER_ID`. Requiere el cliente de PostgreSQL
+(`pg_dump`/`pg_restore`) instalado o `PG_DUMP_PATH` configurado.
 
-### 🐳 Modo profesional con Docker + PostgreSQL
-
-Para instalar el sistema con base de datos PostgreSQL, respaldos fáciles y acceso
-estable desde varios dispositivos a la vez:
-
-```bash
-copy .env.production.example .env.production
-docker compose --env-file .env.production up -d --build
-docker compose --env-file .env.production exec app php artisan eleam:migrate-sqlite
-```
-
-### 🌐 Publicar como App Web (sin Docker — recomendado)
+### 🌐 Publicar como App Web
 
 Para tener el sistema en internet con tu propio dominio (ej: `erp.tu-eleam.cl`),
 accesible desde cualquier PC o teléfono sin depender de una PC encendida:
@@ -252,9 +220,8 @@ sudo bash deploy/instalar-servidor.sh erp.tu-eleam.cl \
      https://github.com/chicohector953/Erp-eleam.git tu-correo@dominio.cl
 ```
 
-📖 **Guías completas paso a paso:**
-- 🌐 **[docs/DESPLIEGUE_SERVIDOR.md](docs/DESPLIEGUE_SERVIDOR.md)** — App web propia (VPS, sin Docker, recomendado)
-- 🐳 **[docs/DESPLIEGUE_DOCKER.md](docs/DESPLIEGUE_DOCKER.md)** — Docker + PostgreSQL
+📖 **Guía completa paso a paso:**
+- 🌐 **[docs/DESPLIEGUE_SERVIDOR.md](docs/DESPLIEGUE_SERVIDOR.md)** — App web en VPS Ubuntu con Nginx, PostgreSQL y HTTPS
 
 **Acceso local:**
 
@@ -334,22 +301,26 @@ php artisan test --filter=NotificacionesDiariasTest
 php artisan test --filter=ComandosMantenimientoTest
 ```
 
-La suite completa se ejecuta con `php artisan test` y también corre en GitHub Actions en cada push o pull request, con dos jobs: **PHP 8.2 + SQLite** y **PHP 8.3 + PostgreSQL 17**. El resultado vigente y la fecha de verificación se registran en [HOJA_DE_RUTA.md](docs/HOJA_DE_RUTA.md). La versión publicada está etiquetada como **`v0.2.0`** ([notas de lanzamiento](docs/RELEASE_NOTES_0.2.0.md)). **Reverificado el 2026-11-04 y repetido el 2026-11-17: 128 pruebas aprobadas, 1 omitida y 487 aserciones en SQLite; 129 pruebas y 493 aserciones en PostgreSQL 18.3 nativo en Windows** (detalle en [validación técnica](docs/VALIDACION_TECNICA_2026-11-04.md)).
+La suite completa se ejecuta con `php artisan test` contra PostgreSQL y también corre en GitHub Actions en cada push o pull request (job único **PHP 8.3 + PostgreSQL 17**). El resultado vigente y la fecha de verificación se registran en [HOJA_DE_RUTA.md](docs/HOJA_DE_RUTA.md). La versión publicada está etiquetada como **`v0.2.0`** ([notas de lanzamiento](docs/RELEASE_NOTES_0.2.0.md)). **Reverificado el 2026-12-09 sobre PostgreSQL 18.3: 138 pruebas aprobadas y 535 aserciones** (detalle en [validación técnica](docs/VALIDACION_TECNICA_2026-11-04.md)).
 
-Para probar el motor de producción, con PostgreSQL disponible:
-
-```powershell
-php artisan migrate:fresh --force
-vendor/bin/phpunit -c phpunit.pgsql.xml
-```
-
-`phpunit.pgsql.xml` usa `eleam_test` en `127.0.0.1:5432`; puedes cambiar host, puerto, base y credenciales con `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` y `DB_PASSWORD`.
+`phpunit.xml` apunta a la base de pruebas `eleam_test` en `127.0.0.1:5432`
+(usuario `eleam`); puedes cambiar host, puerto, base y credenciales con
+`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` y `DB_PASSWORD`. La suite
+recrea el esquema en esa base, así que no uses ahí datos reales.
 
 Si todavía no configuraste el entorno local, crea `.env` desde `.env.example`
 antes de ejecutar los tests. PHPUnit usa una clave de cifrado fija exclusiva
 para pruebas; no la reutilices en desarrollo ni producción.
 
 ---
+
+## 🔐 Datos personales y normativa chilena
+
+El sistema almacena datos personales de trabajadores (RUT, previsión, salud, remuneraciones). Medidas ya implementadas: acceso autenticado con roles y políticas, auditoría de cambios, borrado lógico, respaldos fuera de `public/` y `.env` sanitizado en los respaldos.
+
+Para cumplir la **Ley 21.719 de Protección de Datos Personales** (vigente desde el 1 de diciembre de 2026) un responsable del ELEAM debe además: informar a los titulares qué datos se tratan y para qué (aviso de privacidad), atender sus derechos de acceso, rectificación, supresión y oposición, definir plazos de conservación, tener un protocolo de brechas y designar un responsable del tratamiento. La documentación en `docs/CONTEXTO_DEL_PROYECTO.md` detalla los pendientes.
+
+Los cálculos laborales (IUSC, Isapre, topes, gratificación, licencias, finiquitos) son de apoyo y requieren validación de un contador o abogado laboral antes de usarlos para pagos o documentos oficiales.
 
 ## 📖 Documentación para el Usuario
 Para conocer a fondo el flujo de trabajo y uso diario del sistema, consulta la **[Guía de Uso del Usuario](GUIA_DE_USO.md)**.
@@ -358,9 +329,7 @@ Para conocer a fondo el flujo de trabajo y uso diario del sistema, consulta la *
 - [Notas de lanzamiento v0.2.0](docs/RELEASE_NOTES_0.2.0.md) — cambios, validación, hashes de artefactos y límites conocidos.
 - [Contexto del proyecto](docs/CONTEXTO_DEL_PROYECTO.md) — arquitectura, módulos, límites de uso y cómo ejecutar pruebas.
 - [Hoja de ruta y preparación para entrega](docs/HOJA_DE_RUTA.md) — estado, prioridades de cierre y criterios para demo, piloto o producción.
-- [Instalación en Windows](docs/INSTALACION_WINDOWS.md) — instalador de escritorio, uso diario, respaldos, actualización y desinstalación.
-- [Validación técnica 2026-11-04](docs/VALIDACION_TECNICA_2026-11-04.md) — pruebas, PostgreSQL de ensayo, respaldo/restauración, instalador y pendientes.
-- [Instalación portable en Windows](docs/INSTALACION_WINDOWS_PORTATIL.md) — preparar, instalar y usar el paquete local.
+- [Validación técnica 2026-11-04](docs/VALIDACION_TECNICA_2026-11-04.md) — pruebas, PostgreSQL de ensayo, respaldo/restauración y pendientes.
 - [Prueba local en Windows](docs/PRUEBA_LOCAL.md) — preparación, acceso al navegador y cuenta local segura.
 - [Handoff para continuar con otra IA](docs/CONTINUAR_CON_IA.md) — cambios pendientes, pruebas, entorno y riesgos que debe conocer quien retome.
 

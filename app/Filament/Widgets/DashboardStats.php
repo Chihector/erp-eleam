@@ -3,10 +3,10 @@
 namespace App\Filament\Widgets;
 
 use App\Services\FinanzasService;
+use Carbon\Carbon;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Support\Facades\Cache;
-use Carbon\Carbon;
 
 class DashboardStats extends StatsOverviewWidget
 {
@@ -31,15 +31,15 @@ class DashboardStats extends StatsOverviewWidget
         $hoy = Carbon::now();
 
         return [
-            Stat::make('Dinero Disponible (Caja)', '$' . number_format($totales['saldo'], 0, ',', '.'))
+            Stat::make('Dinero Disponible (Caja)', '$'.number_format($totales['saldo'], 0, ',', '.'))
                 ->description('Balance general (Ingresos totales - Gastos totales)')
                 ->color($totales['saldo'] >= 0 ? 'success' : 'danger'),
 
-            Stat::make('Ingresos de ' . ucfirst($hoy->translatedFormat('F')), '$' . number_format($totales['ingresosMes'], 0, ',', '.'))
+            Stat::make('Ingresos de '.ucfirst($hoy->translatedFormat('F')), '$'.number_format($totales['ingresosMes'], 0, ',', '.'))
                 ->description('Total recaudado este mes')
                 ->color('success'),
 
-            Stat::make('Gastos de ' . ucfirst($hoy->translatedFormat('F')), '$' . number_format($totales['gastosMes'], 0, ',', '.'))
+            Stat::make('Gastos de '.ucfirst($hoy->translatedFormat('F')), '$'.number_format($totales['gastosMes'], 0, ',', '.'))
                 ->description('Resumen mensual de gastos')
                 ->color('warning'),
         ];
@@ -54,10 +54,11 @@ class DashboardStats extends StatsOverviewWidget
     {
         $anio = Carbon::now()->year;
         $mes = Carbon::now()->month;
+        $totalesMes = app(FinanzasService::class)->totalDelMes($anio, $mes);
 
         return [
-            'ingresosMes' => app(FinanzasService::class)->totalDelMes($anio, $mes)['ingresos'],
-            'gastosMes' => app(FinanzasService::class)->totalDelMes($anio, $mes)['gastos'],
+            'ingresosMes' => $totalesMes['ingresos'],
+            'gastosMes' => $totalesMes['gastos'],
             'saldo' => app(FinanzasService::class)->saldoDisponible(),
         ];
     }

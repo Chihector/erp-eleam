@@ -26,16 +26,12 @@ Detalle en [RELEASE_NOTES_0.2.0.md](RELEASE_NOTES_0.2.0.md).
 - PHP local: 8.2.12; cumple el requisito `^8.2` y tiene `pdo_pgsql`.
 - Dependencias instaladas en `vendor/`, incluido `google/apiclient`.
 - Frontend instalado y assets compilados en `public/build/`.
-- Base local: SQLite; migraciones aplicadas, incluidas `notifications` (JSON),
-  los campos P0 y el soft delete de liquidaciones.
-- Suite SQLite: **128 pruebas aprobadas, 1 omitida y 487 aserciones**
-  (2026-11-04). La omitida es el ensayo de `pg_dump`, exclusivo de PostgreSQL.
-- Suite PostgreSQL 18.3 nativo en Windows: **129 pruebas y 493 aserciones**
-  (2026-11-04), sin omisiones. Configuración: `phpunit.pgsql.xml`. Revalidada el
-  **2026-11-17** sobre el commit publicado `83645c5`: `migrate:fresh --force`
-  (27 migraciones) + suite en verde, con `pg_dump`/`pg_restore` real.
-- PostgreSQL de ensayo: bases `eleam_staging` y `eleam_test` en PostgreSQL
-  18.3, **27 migraciones** aplicadas en ambas (verificado 2026-11-17). Parámetros de noviembre de 2026 son de
+- Base local: PostgreSQL (`eleam_local` en `127.0.0.1:5432`, usuario `eleam`);
+  migraciones aplicadas, incluida la segunda tanda de índices de rendimiento.
+- Suite: **138 pruebas aprobadas y 535 aserciones** en PostgreSQL (2026-12-09).
+  Se ejecuta con `php artisan test` (la configuración vive en `phpunit.xml`).
+- PostgreSQL de ensayo: bases `eleam_local`, `eleam_staging` y `eleam_test`
+  en PostgreSQL 18.3 (2026-12-09). Parámetros de diciembre de 2026 son de
   ensayo, no valores legales vigentes.
 - `.env` local y `database/database.sqlite` son datos locales ignorados por Git.
 - Administrador local: `admin@eleam.cl`. No hay contraseña fija en el código.
@@ -82,7 +78,8 @@ commit:
 - Se agregó un lanzador de Windows (`windows\Iniciar-ERP.bat`) que abre Edge en
   modo app con perfil dedicado y espera `/up`.
 - Docker usa PostgreSQL 17, incluye `pg_dump` en la imagen y ejecuta el
-  scheduler dentro del contenedor.
+  scheduler dentro del contenedor. *(Docker fue retirado del proyecto el
+  2026-12-09.)*
 - `deploy/respaldar.sh` usa `pg_dump` con `--no-owner --clean --if-exists` y se
   agregó `deploy/probar-restauracion.sh` para ensayar una restauración real.
 - El 2026-11-04 se compiló `dist\ERP-ELEAM-Setup-0.2.0.exe` (24,7 MB) con Inno
@@ -96,6 +93,14 @@ commit:
 - Se agregaron las pruebas `AceptacionFlujoCompletoTest` (flujo punta a punta:
   trabajador, contrato, nómina, PDF y CSV) y `BackupLocalTest` (respaldo,
   manifiesto manipulado y retención).
+
+- Inicio de sesión con Google (Laravel Socialite): `/auth/google` crea la cuenta
+  si el correo no existe, con rol mínimo `solo lectura`; el administrador asigna
+  el rol real. Requiere `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y
+  `GOOGLE_REDIRECT_URI` en `.env`.
+- Solicitudes de vacaciones: quedan Pendientes, notifican a jefes y
+  administradores, se aprueban/rechazan desde la tabla y muestran un aviso
+  cuando faltan menos de 30 días.
 
 ## Validaciones ejecutadas
 
@@ -210,8 +215,7 @@ acredita cumplimiento legal. Antes de pagar remuneraciones:
 
 ```powershell
 php artisan test
-vendor/bin/phpunit -c phpunit.pgsql.xml
-vendor/bin/phpunit -c phpunit.pgsql.xml --filter=RespaldoPostgresTest
+php artisan test --filter=RespaldoPostgresTest
 php artisan test --filter=ComandosMantenimientoTest
 php artisan test --filter=LiquidacionP0Test
 php artisan test --filter=DashboardWidgetsTest
@@ -232,7 +236,7 @@ php artisan route:list --path=admin
 php artisan serve --host=127.0.0.1 --port=8000
 ```
 
-`phpunit.pgsql.xml` espera PostgreSQL en `127.0.0.1:5432`, base `eleam_test`,
+`phpunit.xml` espera PostgreSQL en `127.0.0.1:5432`, base `eleam_test`,
 usuario `eleam` y clave `eleam_ci`. Puedes cambiar host, puerto, base y
 credenciales con las variables `DB_HOST`, `DB_PORT`, `DB_DATABASE`,
 `DB_USERNAME` y `DB_PASSWORD`.

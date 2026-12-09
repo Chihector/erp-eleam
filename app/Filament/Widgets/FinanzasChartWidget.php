@@ -17,7 +17,7 @@ class FinanzasChartWidget extends ChartWidget
     {
         $desde = Carbon::now()->subMonths(11)->startOfMonth();
 
-        // Dos consultas en total (portables SQLite/PostgreSQL) y agrupación en PHP.
+        // Dos consultas en total y agrupación en PHP.
         $gastosPorMes = Gasto::query()
             ->where('fecha', '>=', $desde->toDateString())
             ->get(['fecha', 'monto'])

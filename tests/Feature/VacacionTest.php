@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\Trabajador;
+use App\Models\Vacacion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
-use App\Models\Vacacion;
-use App\Models\Trabajador;
 
 class VacacionTest extends TestCase
 {
@@ -91,5 +91,13 @@ class VacacionTest extends TestCase
             'trabajador_id' => $trabajador->id,
             'dias_habiles' => 5,
         ]);
+    }
+
+    public function test_aviso_de_un_mes_se_marca_cuando_falta_menos_de_un_mes()
+    {
+        $this->assertTrue(Vacacion::avisoInsuficiente(now()->addDays(10)->format('Y-m-d')));
+        $this->assertFalse(Vacacion::avisoInsuficiente(now()->addDays(45)->format('Y-m-d')));
+        $this->assertSame(10, Vacacion::diasDeAviso(now()->addDays(10)->format('Y-m-d')));
+        $this->assertNull(Vacacion::diasDeAviso(null));
     }
 }

@@ -102,7 +102,10 @@ class LibroRemuneracionesService
      */
     public function cantidadDelPeriodo(int $mes, int $anio): int
     {
-        return $this->liquidacionesDelPeriodo($mes, $anio)->count();
+        return Liquidacion::query()
+            ->where('mes', $mes)
+            ->where('anio', $anio)
+            ->count();
     }
 
     /**

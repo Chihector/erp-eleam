@@ -4,16 +4,16 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasName;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Spatie\Permission\Traits\HasRoles;
 use OwenIt\Auditing\Contracts\Auditable;
-use Filament\Models\Contracts\HasName;
-use Filament\Models\Contracts\FilamentUser;
-use Filament\Panel;
+use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable implements Auditable, HasName, FilamentUser
+class User extends Authenticatable implements Auditable, FilamentUser, HasName
 {
     /**
      * Roles con acceso al panel administrativo.
@@ -23,10 +23,16 @@ class User extends Authenticatable implements Auditable, HasName, FilamentUser
         'jefe de turno',
         'contador',
         'solo lectura',
+        'enfermera jefe',
+        'doctor jefe',
+        'tens',
+        'nutricionista',
+        'kinesiologo',
     ];
 
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasRoles;
+    use HasFactory, HasRoles, Notifiable;
+
     use \OwenIt\Auditing\Auditable;
 
     /**
@@ -39,6 +45,7 @@ class User extends Authenticatable implements Auditable, HasName, FilamentUser
         'apellido',
         'rut',
         'email',
+        'google_id',
         'password',
     ];
 

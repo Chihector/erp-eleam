@@ -69,7 +69,6 @@ apt-get install -y -qq \
     "php$PHP_VER-zip" \
     "php$PHP_VER-bcmath" \
     "php$PHP_VER-intl" \
-    "php$PHP_VER-sqlite3" \
     "php$PHP_VER-opcache" \
     git unzip curl openssl >/dev/null
 

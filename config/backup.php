@@ -31,7 +31,7 @@ return [
          * Qué incluir en el backup diario (--all incluye todo)
          */
         'include' => [
-            'database' => true,      // database/database.sqlite
+            'database' => true,      // volcado pg_dump de PostgreSQL
             'storage' => true,       // storage/app (logs, uploads, etc.)
             'env' => true,           // .env sanitizado (sin secrets)
         ],

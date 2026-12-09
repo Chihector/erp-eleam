@@ -14,12 +14,14 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class LiquidacionsTable
 {
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['trabajador', 'cerradaPor']))
             ->columns([
                 TextColumn::make('trabajador.nombres')
                     ->label('Trabajador')
@@ -161,6 +163,7 @@ class LiquidacionsTable
                     ->visible(fn (Liquidacion $record): bool => ! $record->trashed()
                         && ! $record->cerrada
                         && (auth()->user()?->can('cerrar', $record) ?? false))
+                    ->authorize(fn (Liquidacion $record): bool => auth()->user()?->can('cerrar', $record) ?? false)
                     ->action(function (Liquidacion $record): void {
                         $usuario = auth()->user();
 
@@ -204,6 +207,7 @@ class LiquidacionsTable
                     ->visible(fn (Liquidacion $record): bool => ! $record->trashed()
                         && $record->cerrada
                         && (auth()->user()?->can('reabrir', $record) ?? false))
+                    ->authorize(fn (Liquidacion $record): bool => auth()->user()?->can('reabrir', $record) ?? false)
                     ->action(function (Liquidacion $record, array $data): void {
                         $usuario = auth()->user();
 

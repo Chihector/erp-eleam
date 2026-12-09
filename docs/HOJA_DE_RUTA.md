@@ -1,5 +1,10 @@
 # Hoja de ruta y preparación para entrega
 
+> **Nota 2026-12-09:** el proyecto pasó a **PostgreSQL como única base de datos**.
+> Se retiraron SQLite, Docker y el instalador de escritorio para Windows.
+> Los ítems de esta hoja que los mencionan quedan como registro histórico; el
+> foco vigente es la Etapa B (despliegue web en VPS con PostgreSQL y HTTPS).
+
 ## Diagnóstico actual
 
 El proyecto cuenta con un MVP funcional amplio: gestión de personal y
@@ -175,7 +180,9 @@ no un requisito para terminar la instalación inicial en el PC.
   contacto responsable.
 - [ ] Validar manejo de información personal: acceso mínimo necesario,
   conservación, exportación y eliminación conforme a las políticas aplicables
-  al ELEAM.
+  al ELEAM y a la Ley 21.719 de Protección de Datos Personales (vigente desde
+  el 2026-12-01): aviso de privacidad, derechos del titular, protocolo de
+  brechas y responsable del tratamiento.
 
 ### P2 — Próxima evolución técnica
 

@@ -39,13 +39,14 @@ class FinanzasService
      */
     public function totalDelMes(int $anio, int $mes): array
     {
+        // whereBetween permite usar el índice de la columna fecha (a diferencia
+        // de whereYear/whereMonth, que aplican funciones sobre la columna).
+        $inicio = Carbon::create($anio, $mes, 1)->startOfMonth();
+        $fin = $inicio->copy()->endOfMonth();
+
         return [
-            'ingresos' => (float) Ingreso::whereYear('fecha', $anio)
-                ->whereMonth('fecha', $mes)
-                ->sum('monto'),
-            'gastos' => (float) Gasto::whereYear('fecha', $anio)
-                ->whereMonth('fecha', $mes)
-                ->sum('monto'),
+            'ingresos' => (float) Ingreso::whereBetween('fecha', [$inicio, $fin])->sum('monto'),
+            'gastos' => (float) Gasto::whereBetween('fecha', [$inicio, $fin])->sum('monto'),
         ];
     }
 }

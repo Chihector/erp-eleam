@@ -2,7 +2,8 @@
 
 ## Requisitos
 
-- PHP 8.2 o superior, con `pdo_sqlite`, `mbstring`, `xml`, `curl` e `intl`.
+- PHP 8.2 o superior, con `pdo_pgsql`, `mbstring`, `xml`, `curl` e `intl`.
+- PostgreSQL 17 o superior en ejecución.
 - Composer, Node.js y npm.
 
 Este proyecto admite PHP `^8.2`. La revisión se ejecutó con PHP 8.2.12; no hace
@@ -15,10 +16,8 @@ Abre PowerShell en la carpeta del proyecto y ejecuta:
 ```powershell
 composer install
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
+# Edita .env: DB_CONNECTION=pgsql, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME y DB_PASSWORD
 php artisan key:generate
-if (!(Test-Path database\database.sqlite)) {
-    New-Item -ItemType File database\database.sqlite | Out-Null
-}
 php artisan migrate --seed
 npm install
 npm run build
@@ -106,11 +105,11 @@ php artisan test
 php artisan route:list --path=admin
 ```
 
-Las pruebas usan SQLite en memoria. La suite completa debe quedar en verde; el
-resultado vigente se registra en [HOJA_DE_RUTA.md](HOJA_DE_RUTA.md). La base
-SQLite local conserva los datos de prueba manual entre reinicios. No ejecutes
-`php artisan migrate:fresh` si quieres conservarlos: ese comando elimina todas
-las tablas y sus datos.
+Las pruebas se ejecutan contra PostgreSQL (base `eleam_test`). La suite completa
+debe quedar en verde; el resultado vigente se registra en
+[HOJA_DE_RUTA.md](HOJA_DE_RUTA.md). La base local conserva los datos de prueba
+manual entre reinicios. No ejecutes `php artisan migrate:fresh` si quieres
+conservarlos: ese comando elimina todas las tablas y sus datos.
 
 ### Probar con PostgreSQL
 

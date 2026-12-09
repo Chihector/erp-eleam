@@ -62,8 +62,8 @@ class BackupLocal extends Command
 
             $archivos = [];
 
-            // 1. Base de datos con snapshot consistente (SQLite o PostgreSQL).
-            $extension = $this->respaldo->driver() === 'pgsql' ? 'dump' : 'sqlite';
+            // 1. Base de datos PostgreSQL (pg_dump en formato custom).
+            $extension = 'dump';
             $rutaDb = $carpeta.DIRECTORY_SEPARATOR."database.{$extension}";
             $this->respaldo->crearRespaldo($rutaDb);
             $archivos['database'] = $this->describirArchivo($rutaDb);

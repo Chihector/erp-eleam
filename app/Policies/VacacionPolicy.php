@@ -2,8 +2,8 @@
 
 namespace App\Policies;
 
-use App\Models\Vacacion;
 use App\Models\User;
+use App\Models\Vacacion;
 use App\Policies\Concerns\RolesDeAcceso;
 
 class VacacionPolicy
@@ -22,7 +22,10 @@ class VacacionPolicy
 
     public function create(User $user): bool
     {
-        return $this->puedeGestionar($user, ['jefe de turno']);
+        // Cualquier rol del panel puede solicitar vacaciones (quedan
+        // Pendientes); aprobar o rechazar sigue siendo de jefe de turno o
+        // administrador en update().
+        return $this->puedeVer($user);
     }
 
     public function update(User $user, Vacacion $record): bool

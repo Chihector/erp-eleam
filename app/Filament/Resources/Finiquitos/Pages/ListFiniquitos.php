@@ -28,6 +28,8 @@ class ListFiniquitos extends ListRecords
                 ->label('Calcular Finiquito')
                 ->icon('heroicon-o-calculator')
                 ->color('primary')
+                ->visible(fn (): bool => auth()->user()?->can('create', Finiquito::class) ?? false)
+                ->authorize(fn (): bool => auth()->user()?->can('create', Finiquito::class) ?? false)
                 ->modalHeading('Calcular Finiquito')
                 ->modalDescription('El sistema calcula automáticamente las indemnizaciones, vacaciones pendientes y gratificación según la normativa chilena.')
                 ->modalSubmitActionLabel('Calcular y Guardar')
@@ -49,6 +51,7 @@ class ListFiniquitos extends ListRecords
                     DatePicker::make('fecha_termino')
                         ->label('Fecha de Término')
                         ->default(now())
+                        ->maxDate(now())
                         ->required()
                         ->displayFormat('d/m/Y'),
 

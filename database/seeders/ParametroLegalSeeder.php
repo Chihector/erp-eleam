@@ -10,6 +10,15 @@ class ParametroLegalSeeder extends Seeder
 {
     public function run(): void
     {
+        if (app()->isProduction()) {
+            $this->command?->warn(
+                'Seeder de parámetros legales omitido en producción: usa php artisan eleam:parametros-actualizar '
+                .'o ingresa los valores manualmente en el panel.',
+            );
+
+            return;
+        }
+
         $mes = now()->month;
         $anio = now()->year;
 

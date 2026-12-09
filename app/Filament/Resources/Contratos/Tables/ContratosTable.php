@@ -8,12 +8,14 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class ContratosTable
 {
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('trabajador'))
             ->columns([
                 TextColumn::make('trabajador.rut')->label('RUT Trabajador')->searchable(query: Buscador::relacion('trabajador', 'rut')),
                 TextColumn::make('tipo_contrato')->label('Tipo')->searchable(),

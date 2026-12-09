@@ -1,5 +1,11 @@
 # Validación técnica — ERP ELEAM
 
+> **Documento histórico (2026-11-04).** Desde el 2026-12-09 el proyecto usa
+> exclusivamente PostgreSQL: se retiraron SQLite, Docker y el instalador de
+> escritorio. Las menciones a ellos describen el estado en la fecha del informe.
+> La suite actual (130 pruebas y 496 aserciones en PostgreSQL) se revalidó el
+> 2026-12-09.
+
 Fecha: 2026-11-04
 
 ## 1. Objetivo y alcance

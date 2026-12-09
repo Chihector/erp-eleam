@@ -5,7 +5,6 @@ namespace App\Support;
 use App\Models\Trabajador;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Collection;
 
 /**
  * Búsqueda de texto en español tolerante a tildes y mayúsculas.
@@ -47,11 +46,11 @@ class Buscador
     }
 
     /**
-     * Expresión SQL portable (SQLite y PostgreSQL) equivalente a normalizar()
-     * aplicada a una columna: minúsculas y sin tildes ni separadores de RUT.
+     * Expresión SQL (PostgreSQL) equivalente a normalizar() aplicada a una
+     * columna: minúsculas y sin tildes ni separadores de RUT.
      *
-     * Se usan REPLACE anidados porque LOWER() de SQLite solo convierte
-     * letras ASCII; las versiones en mayúscula con tilde se reemplazan aparte.
+     * Se usan REPLACE anidados para que el resultado no dependa de la
+     * configuración regional del servidor.
      *
      * Ejemplo: sqlNormalizado('nombres')
      *   => "REPLACE(REPLACE(LOWER(nombres), 'á', 'a'), ...)"
@@ -87,20 +86,23 @@ class Buscador
     {
         $buscado = self::normalizar($termino);
 
-        return Trabajador::query()
+        $query = Trabajador::query()
             ->orderBy('apellidos')
-            ->orderBy('nombres')
+            ->orderBy('nombres');
+
+        if ($buscado !== '') {
+            // Se filtra en SQL (mismo mapa de reemplazos que normalizar()) y se
+            // limita ahí mismo, en vez de cargar toda la tabla en memoria.
+            $texto = self::sqlNormalizado(
+                "COALESCE(rut, '') || ' ' || COALESCE(nombres, '') || ' ' || COALESCE(apellidos, '')"
+            );
+
+            $query->whereRaw($texto.' LIKE ?', ['%'.$buscado.'%']);
+        }
+
+        return $query
+            ->limit($limite)
             ->get()
-            ->when(
-                $buscado !== '',
-                fn (Collection $trabajadores) => $trabajadores->filter(
-                    fn (Trabajador $trabajador) => str_contains(
-                        self::normalizar("{$trabajador->rut} {$trabajador->nombres} {$trabajador->apellidos}"),
-                        $buscado,
-                    ),
-                ),
-            )
-            ->take($limite)
             ->mapWithKeys(fn (Trabajador $trabajador) => [$trabajador->id => self::etiqueta($trabajador)])
             ->all();
     }

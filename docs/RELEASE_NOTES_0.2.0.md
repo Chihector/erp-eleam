@@ -1,5 +1,9 @@
 # Notas de lanzamiento — ERP ELEAM v0.2.0
 
+> **Documento histórico.** Desde el 2026-12-09 el proyecto usa exclusivamente
+> PostgreSQL y se retiraron SQLite, Docker y el instalador de escritorio; los
+> artefactos de `dist/` y los hashes de este documento ya no se distribuyen.
+
 **Fecha de publicación:** 2026-11-17
 **Etiqueta:** `v0.2.0`
 **Estado:** piloto técnico / demostración. **No aprobado para producción ni para pago de remuneraciones reales.**

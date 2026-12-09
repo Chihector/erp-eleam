@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\GoogleController;
 use App\Models\Finiquito;
 use App\Models\Liquidacion;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -43,3 +44,7 @@ Route::get('/admin/finiquitos/{finiquito}/pdf', function (Finiquito $finiquito) 
 
     return $pdf->stream($nombreArchivo);
 })->name('finiquitos.pdf')->middleware(['web', 'auth'])->can('view', 'finiquito');
+
+// Inicio de sesión / creación de cuenta con Google.
+Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('auth.google.redirect');
+Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name('auth.google.callback');

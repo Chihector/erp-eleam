@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Liquidacions\Pages;
 
 use App\Filament\Resources\Liquidacions\LiquidacionResource;
 use App\Filament\Support\SelectTrabajador;
+use App\Models\Liquidacion;
 use App\Models\ParametroLegal;
 use App\Models\Trabajador;
 use App\Services\LibroRemuneracionesService;
@@ -15,6 +16,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Utilities\Get;
+use Illuminate\Support\Facades\DB;
 
 class ListLiquidacions extends ListRecords
 {
@@ -27,6 +29,8 @@ class ListLiquidacions extends ListRecords
                 ->label('Generar Liquidación Mensual')
                 ->icon('heroicon-o-calculator')
                 ->color('primary')
+                ->visible(fn (): bool => auth()->user()?->can('create', Liquidacion::class) ?? false)
+                ->authorize(fn (): bool => auth()->user()?->can('create', Liquidacion::class) ?? false)
                 ->modalHeading('Calcular Liquidaciones de Sueldo')
                 ->modalDescription('Genera un borrador de liquidaciones con los parámetros y datos previsionales registrados. La verificación de UF, UTM, sueldo mínimo, topes y SIS es responsabilidad de una persona antes de pagar.')
                 ->form([
@@ -134,16 +138,21 @@ class ListLiquidacions extends ListRecords
                     $generadas = 0;
                     $errores = [];
 
-                    foreach ($trabajadores as $trabajador) {
-                        try {
-                            $service->calcularLiquidacion($trabajador, $mes, $anio, $diasTrabajados, [
-                                'origen_dias' => $origenDias,
-                            ]);
-                            $generadas++;
-                        } catch (\Throwable $e) {
-                            $errores[] = "{$trabajador->nombres} {$trabajador->apellidos}: {$e->getMessage()}";
+                    // Todo el lote en una sola transacción: si algo falla de
+                    // forma inesperada no quedan liquidaciones a medio generar,
+                    // y en SQLite se evita una escritura (fsync) por trabajador.
+                    DB::transaction(function () use ($service, $trabajadores, $mes, $anio, $diasTrabajados, $origenDias, &$generadas, &$errores): void {
+                        foreach ($trabajadores as $trabajador) {
+                            try {
+                                $service->calcularLiquidacion($trabajador, $mes, $anio, $diasTrabajados, [
+                                    'origen_dias' => $origenDias,
+                                ]);
+                                $generadas++;
+                            } catch (\Throwable $e) {
+                                $errores[] = "{$trabajador->nombres} {$trabajador->apellidos}: {$e->getMessage()}";
+                            }
                         }
-                    }
+                    });
 
                     if ($generadas > 0) {
                         Notification::make()
@@ -168,6 +177,8 @@ class ListLiquidacions extends ListRecords
                 ->label('Libro de Remuneraciones DT')
                 ->icon('heroicon-o-arrow-down-tray')
                 ->color('gray')
+                ->visible(fn (): bool => auth()->user()?->can('create', Liquidacion::class) ?? false)
+                ->authorize(fn (): bool => auth()->user()?->can('create', Liquidacion::class) ?? false)
                 ->modalHeading('Descargar Libro de Remuneraciones Digital')
                 ->modalDescription('Genera el archivo CSV con las remuneraciones del período para respaldo y revisión (formato simplificado para la Dirección del Trabajo).')
                 ->modalSubmitActionLabel('Descargar CSV')

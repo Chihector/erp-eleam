@@ -7,6 +7,7 @@ use App\Models\Liquidacion;
 use App\Models\ParametroLegal;
 use App\Models\Trabajador;
 use App\Models\User;
+use App\Models\Vacacion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -25,7 +26,10 @@ class SeguridadTest extends TestCase
     {
         parent::setUp();
 
-        foreach (['administrador', 'jefe de turno', 'contador', 'solo lectura'] as $rol) {
+        foreach ([
+            'administrador', 'jefe de turno', 'contador', 'solo lectura',
+            'enfermera jefe', 'doctor jefe', 'tens', 'nutricionista', 'kinesiologo',
+        ] as $rol) {
             Role::firstOrCreate(['name' => $rol]);
         }
     }
@@ -117,9 +121,9 @@ class SeguridadTest extends TestCase
             ->assertOk();
     }
 
-    public function test_solo_el_administrador_puede_ver_la_gestion_de_usuarios(): void
+    public function test_la_gestion_de_usuarios_es_para_administrador_y_jefes(): void
     {
-        foreach (['jefe de turno', 'contador', 'solo lectura'] as $rol) {
+        foreach (['contador', 'solo lectura', 'tens'] as $rol) {
             $this->flushSession();
 
             $this->actingAs($this->crearUsuario($rol))
@@ -127,11 +131,60 @@ class SeguridadTest extends TestCase
                 ->assertForbidden();
         }
 
-        $this->flushSession();
+        foreach (['jefe de turno', 'enfermera jefe', 'doctor jefe', 'administrador'] as $rol) {
+            $this->flushSession();
 
-        $this->actingAs($this->crearUsuario('administrador'))
-            ->get('/admin/users')
-            ->assertOk();
+            $this->actingAs($this->crearUsuario($rol))
+                ->get('/admin/users')
+                ->assertOk();
+        }
+    }
+
+    public function test_jefes_pueden_asignar_roles_pero_no_borrar_usuarios(): void
+    {
+        $objetivo = $this->crearUsuario('tens');
+
+        foreach (['jefe de turno', 'enfermera jefe', 'doctor jefe'] as $rol) {
+            $jefe = $this->crearUsuario($rol);
+
+            $this->assertTrue($jefe->can('update', $objetivo), "{$rol} debería poder actualizar");
+            $this->assertFalse($jefe->can('delete', $objetivo), "{$rol} no debería poder borrar");
+        }
+    }
+
+    public function test_un_jefe_no_puede_editar_la_cuenta_administrador(): void
+    {
+        $administrador = $this->crearUsuario('administrador');
+        $jefe = $this->crearUsuario('enfermera jefe');
+
+        $this->assertFalse($jefe->can('update', $administrador));
+        $this->assertTrue($administrador->can('update', $jefe));
+    }
+
+    public function test_solo_jefes_aprueban_vacaciones_y_cualquiera_puede_solicitarlas(): void
+    {
+        $trabajador = Trabajador::create([
+            'rut' => '12345678-9',
+            'nombres' => 'Juan',
+            'apellidos' => 'Pérez',
+            'cargo' => 'Enfermero',
+            'fecha_ingreso' => '2025-01-01',
+        ]);
+
+        $vacacion = Vacacion::create([
+            'trabajador_id' => $trabajador->id,
+            'fecha_inicio' => now()->addMonth()->toDateString(),
+            'fecha_fin' => now()->addMonth()->addDays(4)->toDateString(),
+            'dias_habiles' => 5,
+            'estado' => 'Pendiente',
+        ]);
+
+        $this->assertTrue($this->crearUsuario('jefe de turno')->can('update', $vacacion));
+        $this->assertTrue($this->crearUsuario('administrador')->can('update', $vacacion));
+        $this->assertFalse($this->crearUsuario('tens')->can('update', $vacacion));
+
+        $this->assertTrue($this->crearUsuario('tens')->can('create', Vacacion::class));
+        $this->assertTrue($this->crearUsuario('nutricionista')->can('create', Vacacion::class));
     }
 
     public function test_la_politica_de_parametros_legales_niega_la_gestion_a_no_administradores(): void

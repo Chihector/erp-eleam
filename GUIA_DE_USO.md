@@ -448,7 +448,7 @@ php artisan reporte:notificaciones --periodo=semanal --email
 El PDF se guarda en `storage/app/reportes/`. La opción `--email` envía el reporte a los usuarios con rol **administrador**; requiere correo configurado.
 
 ### D. Respaldo a Google Drive
-El respaldo incluye la base de datos, `storage/` y una copia del `.env` **sin secretos**. En SQLite la base se copia con `VACUUM INTO`, así que incluye las transacciones que todavía están en el WAL. En PostgreSQL se usa `pg_dump` en formato custom y se restaura con `pg_restore`. Para configurarlo:
+El respaldo incluye la base de datos, `storage/` y una copia del `.env` **sin secretos**. La base PostgreSQL se vuelca con `pg_dump` en formato custom y se restaura con `pg_restore`. Para configurarlo:
 
 > **PostgreSQL:** el servidor necesita el cliente `pg_dump`. Si no está en el
 > PATH, define `PG_DUMP_PATH` en `.env`. El archivo `.dump` que sube este

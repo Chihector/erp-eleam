@@ -7,10 +7,9 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 
 /**
- * Genera respaldos consistentes de la base de datos activa.
+ * Genera respaldos consistentes de la base de datos PostgreSQL activa.
  *
- * SQLite se copia con VACUUM INTO para incluir las transacciones del WAL.
- * PostgreSQL se vuelca con pg_dump en formato custom, restaurable con
+ * La base se vuelca con pg_dump en formato custom, restaurable con
  * pg_restore. El binario se puede definir con PG_DUMP_PATH.
  */
 class RespaldoBaseDatos
@@ -22,41 +21,13 @@ class RespaldoBaseDatos
 
     public function crearRespaldo(string $destino): void
     {
-        match ($this->driver()) {
-            'sqlite' => $this->crearSnapshotSqlite($destino),
-            'pgsql' => $this->volcarPostgres($destino),
-            default => throw new \RuntimeException(
+        if ($this->driver() !== 'pgsql') {
+            throw new \RuntimeException(
                 'Motor de base de datos no soportado para respaldo: '.$this->driver()
-            ),
-        };
-    }
-
-    /**
-     * Copia consistente de SQLite. Copiar el archivo principal directamente
-     * puede omitir transacciones que todavía están en el WAL.
-     */
-    public function crearSnapshotSqlite(string $destino): void
-    {
-        $origen = $this->rutaSqlite();
-
-        if ($origen === null) {
-            throw new \RuntimeException('No hay una base SQLite configurada para respaldar.');
+            );
         }
 
-        // VACUUM INTO también funciona sobre una base SQLite en memoria, que
-        // es la que usa la suite de pruebas.
-        if ($origen !== ':memory:' && ! File::exists($origen)) {
-            throw new \RuntimeException('Base de datos SQLite no encontrada: '.$origen);
-        }
-
-        if (File::exists($destino)) {
-            File::delete($destino);
-        }
-
-        $ruta = str_replace("'", "''", $destino);
-        DB::connection()->getPdo()->exec("VACUUM INTO '{$ruta}'");
-
-        $this->verificarArchivo($destino);
+        $this->volcarPostgres($destino);
     }
 
     /**
@@ -187,26 +158,6 @@ class RespaldoBaseDatos
         }
 
         return null;
-    }
-
-    private function rutaSqlite(): ?string
-    {
-        $conexion = config('database.connections.'.config('database.default'), []);
-        $ruta = $conexion['database'] ?? null;
-
-        if (! is_string($ruta) || trim($ruta) === '') {
-            return null;
-        }
-
-        if ($ruta === ':memory:') {
-            return ':memory:';
-        }
-
-        $esAbsoluta = str_starts_with($ruta, '/')
-            || str_starts_with($ruta, '\\')
-            || preg_match('/^[A-Za-z]:[\\\\\\/]/', $ruta) === 1;
-
-        return $esAbsoluta ? $ruta : base_path($ruta);
     }
 
     private function verificarArchivo(string $destino): void

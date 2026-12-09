@@ -55,15 +55,15 @@ class ActividadRecienteWidget extends BaseWidget
             ])
             ->defaultSort('fecha', 'desc')
             ->paginated([10, 25, 50])
-            ->poll('60s');
+            ->poll('300s');
     }
 
     /**
      * Une las últimas actividades de todos los módulos en una sola consulta.
      *
-     * Se usa concatenación con "||" (compatible con SQLite y PostgreSQL) y se
-     * envuelve el UNION en una subconsulta para que Filament pueda paginar y
-     * ordenar sin conflictos de columnas.
+     * Se usa concatenación con "||" y se envuelve el UNION en una
+     * subconsulta para que Filament pueda paginar y ordenar sin conflictos
+     * de columnas.
      */
     private function consultaActividad(): Builder
     {

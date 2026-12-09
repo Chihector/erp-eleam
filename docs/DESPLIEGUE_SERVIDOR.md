@@ -1,12 +1,8 @@
-# 🌐 Guía de Despliegue como App Web (sin Docker)
+# 🌐 Guía de Despliegue como App Web
 
 Esta guía explica cómo publicar el **ERP ELEAM** en internet con tu propio
 dominio (ej: `erp.tu-eleam.cl`), de modo que tú y tu equipo entren desde
 cualquier computador o teléfono, sin depender de ninguna PC encendida.
-
-> **¿Docker?** No es necesario. Esta guía usa un servidor Ubuntu estándar.
-> Si más adelante prefieres Docker, existe la guía alternativa
-> **[DESPLIEGUE_DOCKER.md](DESPLIEGUE_DOCKER.md)**.
 
 ---
 

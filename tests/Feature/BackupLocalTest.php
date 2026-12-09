@@ -11,17 +11,16 @@ use Tests\TestCase;
 
 class BackupLocalTest extends TestCase
 {
-    // VACUUM INTO no puede ejecutarse dentro de una transacción. La
-    // truncación deja la base limpia entre pruebas sin envolver el test.
+    // La truncación deja la base limpia entre pruebas sin envolver cada test
+    // en una transacción (el respaldo se ejecuta fuera de ella).
     use DatabaseTruncation;
 
     private string $destino;
 
     protected function setUp(): void
     {
-        // Cada prueba crea una aplicación nueva y, con SQLite :memory:, una
-        // base nueva. DatabaseTruncation reutiliza el estado estático de otras
-        // clases y dejaría esta conexión vacía; forzamos su migración.
+        // Cada prueba crea una aplicación nueva. DatabaseTruncation reutiliza
+        // el estado estático de otras clases; forzamos su migración inicial.
         RefreshDatabaseState::$migrated = false;
 
         parent::setUp();
@@ -51,7 +50,7 @@ class BackupLocalTest extends TestCase
 
         $carpeta = $carpetas[0];
         $driver = DB::connection()->getDriverName();
-        $extension = $driver === 'pgsql' ? 'dump' : 'sqlite';
+        $extension = 'dump';
 
         $this->assertFileExists($carpeta.DIRECTORY_SEPARATOR.'manifest.json');
         $this->assertFileExists($carpeta.DIRECTORY_SEPARATOR."database.{$extension}");
